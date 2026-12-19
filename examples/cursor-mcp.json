@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "blenderapi": {
+      "url": "https://blenderapi.com/mcp",
+      "headers": {
+        "Authorization": "Bearer YOUR_BAPI_KEY"
+      }
+    }
+  }
+}

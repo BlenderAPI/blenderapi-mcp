@@ -1,0 +1,36 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.blenderapi/mcp",
+  "title": "BlenderAPI",
+  "description": "Cloud Cycles GPU rendering for Blender over Remote HTTP MCP with upfront per-frame caps.",
+  "version": "1.0.0",
+  "websiteUrl": "https://blenderapi.com/mcp",
+  "repository": {
+    "url": "https://github.com/BlenderAPI/blenderapi-mcp",
+    "source": "github",
+    "id": "1502847135"
+  },
+  "icons": [
+    {
+      "src": "https://blenderapi.com/favicon.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": [
+        "any"
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://blenderapi.com/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Optional Bearer token (bapi_...) from https://blenderapi.com/v1/auth/register for authenticated estimates and renders",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

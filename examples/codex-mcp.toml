@@ -1,0 +1,6 @@
+# Copy into ~/.codex/config.toml and export BLENDERAPI_API_KEY in your shell.
+# Get a scoped bapi_... key at https://blenderapi.com/mcp
+
+[mcp_servers.blenderapi]
+url = "https://blenderapi.com/mcp"
+bearer_token_env_var = "BLENDERAPI_API_KEY"

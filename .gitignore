@@ -1,0 +1,18 @@
+# Byte-compiled / virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+*.swp
+
+# Local secrets & downloaded render outputs
+.env
+.env.*
+render-*.png
+render-*.zip
+*.blend1
+*.blend2

@@ -1,0 +1,19 @@
+{
+  "inputs": [
+    {
+      "type": "promptString",
+      "id": "blenderapi-key",
+      "description": "BlenderAPI API key (bapi_...)",
+      "password": true
+    }
+  ],
+  "servers": {
+    "blenderapi": {
+      "type": "http",
+      "url": "https://blenderapi.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${input:blenderapi-key}"
+      }
+    }
+  }
+}
