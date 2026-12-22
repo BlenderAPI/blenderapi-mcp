@@ -53,19 +53,22 @@ INIT_URL="$API_BASE/projects/$PROJECT_ID/uploads/multipart"
 AUTH="@$work_dir/auth.hdr"
 
 cleanup_abort() {
-  if [ -n "$UPLOAD_ID" ]; then
+  if [ -n "$UPLOAD_ID" ] && [ -f "$work_dir/auth.hdr" ]; then
     curl -sS -o /dev/null -X DELETE -H "$AUTH" "$INIT_URL/$UPLOAD_ID" || true
   fi
   rm -rf "$work_dir"
 }
-trap 'cleanup_abort; exit 1' HUP INT TERM
+# Always delete temp dir (including auth.hdr) on ANY exit: normal, set -e error, or signal
+trap 'cleanup_abort' EXIT
+trap 'exit 1' HUP INT TERM
 
 # printf is a shell builtin so BLENDERAPI_API_KEY stays out of process arguments.
 printf 'Authorization: Bearer %s\n' "$BLENDERAPI_API_KEY" > "$work_dir/auth.hdr"
 chmod 600 "$work_dir/auth.hdr"
 
-jq -n --arg fn "$FILENAME" --arg sha "$SHA256" --argjson bytes "$TOTAL_BYTES" \
-  '{filename: $fn, sha256: $sha, total_bytes: $bytes}' > "$work_dir/init.json"
+# Request 16 MiB chunks explicitly so Worker proxy uploads work up to the full 5 GiB limit (proxy max = 16 MiB).
+jq -n --arg fn "$FILENAME" --arg sha "$SHA256" --argjson bytes "$TOTAL_BYTES" --argjson part_size 16777216 \
+  '{filename: $fn, sha256: $sha, total_bytes: $bytes, part_size_bytes: $part_size}' > "$work_dir/init.json"
 
 code="$(curl -sS -X POST -H "$AUTH" -H "Content-Type: application/json" \
   --data-binary "@$work_dir/init.json" -o "$work_dir/init.out" \
@@ -126,23 +129,25 @@ if [ "$ok" -eq 1 ]; then
 fi
 
 if [ "$ok" -eq 1 ]; then
-  code="$(curl -sS -X POST -H "$AUTH" -H "Content-Type: application/json" \
+  complete_code="$(curl -sS -X POST -H "$AUTH" -H "Content-Type: application/json" \
     --data-binary "@$work_dir/complete.json" -o "$work_dir/complete.out" \
-    -w '%{http_code}' "$BASE/complete")" || code=000
-  case "$code" in
+    -w '%{http_code}' "$BASE/complete")" || complete_code=000
+  case "$complete_code" in
     2??) ;;
-    *) echo "Multipart complete failed (HTTP $code): $(cat "$work_dir/complete.out")" >&2; ok=0 ;;
+    *) echo "Multipart complete failed (HTTP $complete_code): $(cat "$work_dir/complete.out")" >&2; ok=0 ;;
   esac
 fi
 
 if [ "$ok" -ne 1 ]; then
-  cleanup_abort
   echo "Multipart upload aborted cleanly." >&2
   exit 1
 fi
 
-echo "Upload verified: input_manifest_hash=sha256:$SHA256"
-cat "$work_dir/complete.out"
 UPLOAD_ID=""
-rm -rf "$work_dir"
+if [ "${complete_code:-200}" = "202" ]; then
+  echo "Upload complete; server SHA-256 verification in progress: input_manifest_hash=sha256:$SHA256"
+else
+  echo "Upload verified: input_manifest_hash=sha256:$SHA256"
+fi
+cat "$work_dir/complete.out"
 )

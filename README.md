@@ -1,12 +1,12 @@
-# BlenderAPI: Remote Cycles MCP & Browser 3D Tools
+# BlenderAPI: Remote GPU Cycles MCP & Browser 3D Tools
 
 Built at [Arcmira](https://arcmira.com) for [BlenderAPI](https://blenderapi.com).
 
-Open-source MIT companion repository for **BlenderAPI**: one-line Remote Streamable HTTP MCP configs, a hardened agent `SKILL.md` workflow, a headless `bpy` camera and Cycles preflight script, a chunked multipart upload helper for `.blend` files up to `5 GiB`, the official MCP Registry `server.json` manifest, and links to five zero-login browser 3D utilities plus the **41-Guide Render Glossary**.
+Open-source MIT companion repository for **BlenderAPI** (Remote GPU Cycles rendering over Streamable HTTP MCP): one-line MCP configs, a hardened agent `SKILL.md` workflow, a headless `bpy` camera and Cycles preflight script, a chunked multipart upload helper for `.blend` files up to `5 GiB`, the official MCP Registry `server.json` manifest, and links to **50 zero-login interactive browser 3D labs** in the **50-Guide Render Glossary** (with MIT TypeScript kernels in [`BlenderAPI/render-labs`](https://github.com/BlenderAPI/render-labs)).
 
 - **Remote MCP Endpoint:** `https://blenderapi.com/mcp` (dedicated host: `https://mcp.blenderapi.com`)
 - **Live Discovery & Compatibility:** [`/.well-known/mcp.json`](https://blenderapi.com/.well-known/mcp.json) | [`/v1/compatibility`](https://blenderapi.com/v1/compatibility) | [`/llms.txt`](https://blenderapi.com/llms.txt)
-- **Live Interactive Tools & 41-Guide Glossary:** https://blenderapi.com/render-glossary
+- **Live Interactive Labs & 50-Guide Glossary:** https://blenderapi.com/render-glossary
 - **Pricing & Benchmarks:** https://blenderapi.com/pricing | https://blenderapi.com/benchmarks
 
 ---
@@ -22,14 +22,16 @@ Open-source MIT companion repository for **BlenderAPI**: one-line Remote Streama
 | [`examples/vscode-mcp.json`](./examples/vscode-mcp.json) | Drop-in `.vscode/mcp.json` configuration using VS Code `${input:blenderapi-key}` secret prompting. |
 | [`examples/codex-mcp.toml`](./examples/codex-mcp.toml) | Drop-in `~/.codex/config.toml` entry reading `BLENDERAPI_API_KEY` from the environment. |
 | [`examples/multipart_upload.sh`](./examples/multipart_upload.sh) | Hardened `> 50 MiB` (up to `5 GiB`) chunked `.blend` uploader using a private `0600` bearer header file, strict HTTP `2xx` checks, and abort-on-failure cleanup. |
-| [`examples/verify_camera_and_cycles.py`](./examples/verify_camera_and_cycles.py) | Standalone `bpy` preflight script that inspects camera sensor/DOF math, unpacked textures, Python drivers, and Cycles settings, then outputs a ready-to-use `RenderSpec` JSON + SHA-256 digest. |
-| [`LICENSE`](./LICENSE) | MIT License. |
+| [`examples/verify_camera_and_cycles.py`](./examples/verify_camera_and_cycles.py) | Standalone `bpy` preflight script that inspects camera sensor/DOF math, unpacked textures (incl. UDIM), Python drivers, and Cycles settings, then outputs a ready-to-use `RenderSpec` JSON + SHA-256 digest (`--output` writes clean JSON). |
+| [`plugins/blenderapi/`](./plugins/blenderapi) | Codex plugin bundle (`.codex-plugin/plugin.json`, `.mcp.json`, official SVG icon, `SECURITY.md`, `README.md`, MIT `LICENSE`). |
+| [`.github/workflows/ci.yml`](./.github/workflows/ci.yml) | Automated validation workflow (shell syntax, JSON/TOML parsing, `verify_camera_and_cycles.py --self-test`, and manifest checks). |
+| [`LICENSE`](./LICENSE) | MIT License (`Copyright (c) 2026 Arcmira Inc. (BlenderAPI)`). |
 
 ---
 
 ## 1. Five Free Browser Tools (Zero Login, Zero File Upload)
 
-All five browser utilities run 100% locally in your browser with zero account requirement and zero file upload, paired with 41 technical guides in the [BlenderAPI Render Glossary](https://blenderapi.com/render-glossary).
+All five browser utilities run 100% locally in your browser with zero account requirement and zero file upload, paired with 50 technical guides in the [BlenderAPI Render Glossary](https://blenderapi.com/render-glossary).
 
 | Tool | What It Computes | Live URL |
 | --- | --- | --- |
@@ -150,7 +152,7 @@ export BLENDERAPI_API_KEY="bapi_YOUR_KEY"
 
 ---
 
-## 4. Live MCP Tool Reference (11 Tools)
+## 4. Live MCP Tool Reference (12 Tools)
 
 Verified against `POST https://blenderapi.com/mcp` (`protocolVersion: "2025-06-18"`):
 
@@ -158,11 +160,12 @@ Verified against `POST https://blenderapi.com/mcp` (`protocolVersion: "2025-06-1
 | --- | --- | --- |
 | `blenderapi_describe` | Understand | Returns workflow, pricing formula, deposit status, active project, and supported Blender runtimes. |
 | `blenderapi_upload_url` | Prepare | Mints a short-lived signed PUT URL checked by SHA-256 for `.blend` uploads up to `50 MiB`. |
+| `blenderapi_multipart_upload` | Prepare | Begins, polls, completes, or aborts a chunked multipart upload for `.blend` scenes `> 50 MiB` up to `5 GiB`. |
 | `blenderapi_preflight` | Prepare | Validates scene input, render spec, runtime compatibility, and deposit gate at `$0`. |
 | `blenderapi_estimate` | Prepare | Issues a 15-minute integer-cent per-frame / per-second (@ 24 FPS) quote and hard cap. Reserves nothing. |
 | `blenderapi_checkout` | Prepare | Generates a `$5+` prepaid credit Stripe Checkout URL (`confirm: true` required). |
 | `blenderapi_render` | Render | Submits a confirmed Cycles OptiX or EEVEE Next GPU job (`confirm: true`, `quote_id`, `budget_cap`, `idempotency_key`). |
-| `blenderapi_render_status` | Render | Reports ordered lifecycle state and settlement (`min(actual, cap)`). |
+| `blenderapi_render_status` | Render | Reports ordered lifecycle state and settlement (`min(retail_estimated_cents, max_charge_cents)`). |
 | `blenderapi_render_result` | Render | Returns verified SHA-256 output hash and time-limited signed download URL (`output.png` or `output.zip`). |
 | `blenderapi_notifications` | Notify | Lists, creates (`confirm: true`), or replays signed webhook and email notifications. |
 | `blenderapi_asset_share_update` | Notify | Opts a verified render into a public share page (`lab.blenderapi.com` / `/s/:id`) or revokes it (`confirm: true`). |
@@ -173,9 +176,9 @@ Verified against `POST https://blenderapi.com/mcp` (`protocolVersion: "2025-06-1
 ## 5. Runtimes, Limits, Safety, and Billing Guarantees
 
 - **Supported Blender runtimes:** `4.3.2` (default), `4.5.9` (LTS), `5.0.1`, `5.2.6` (LTS), and `5.3.1`.
-- **Render engines & limits:** `CYCLES` (NVIDIA OptiX + OIDN-GPU) and `BLENDER_EEVEE_NEXT`; `1` to `60` frames per run, up to `3840x2160` resolution, up to `4096` samples, and `.blend` uploads up to `5 GiB`.
-- **Hard spend cap:** Every paid run locks an upfront budget cap bound to the approved quote; final settlement is strictly `min(actual, cap)` and failed worker runs settle at `$0`.
-- **Per-frame & per-second @ 24 FPS pricing:** `$5` prepaid minimum, `$0` monthly fees, `$0` egress forever, under `$0.50/min` (under `1c/sec`) in Fast mode, and `40%` off in Batch mode (typical 1-2h turnaround, 24h SLA).
+- **Render engines & limits:** `CYCLES` (NVIDIA OptiX + OIDN-GPU) and `BLENDER_EEVEE_NEXT`; `1` to `60` frames per run, `64x64` to `3840x2160` resolution, `1` to `4096` samples, and `.blend` uploads up to `5 GiB`.
+- **Hard spend cap:** Every paid run locks an upfront budget cap bound to the approved quote; final settlement is strictly `min(retail_estimated_cents, max_charge_cents)` (capped at the approved `budget_cap`), and failed worker runs settle at `$0`.
+- **Transparent per-frame pricing:** `$5` prepaid minimum, `$0` monthly fees, `$0` egress forever, upfront integer-cent quotes per frame / per second (@ 24 FPS) from `blenderapi_estimate`, and `40%` off in Batch mode (typical 1-2h turnaround, 24h SLA). See [blenderapi.com/pricing](https://blenderapi.com/pricing) for the live calculator.
 - **Sandboxed execution:** Every `.blend` runs in an isolated rootless container with network disabled and Python auto-execution turned off (`--factory-startup --disable-autoexec`).
 - **Verified delivery:** Uploads and rendered outputs (`PNG` or multi-frame `ZIP`) are verified by SHA-256.
 
@@ -190,4 +193,4 @@ Verified against `POST https://blenderapi.com/mcp` (`protocolVersion: "2025-06-1
 
 ## 7. License
 
-MIT License. See [`LICENSE`](./LICENSE).
+MIT License. Copyright (c) 2026 [Arcmira Inc.](https://arcmira.com) ([BlenderAPI](https://blenderapi.com)). See [`LICENSE`](./LICENSE).

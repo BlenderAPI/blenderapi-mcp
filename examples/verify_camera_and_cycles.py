@@ -26,9 +26,12 @@ from typing import Any
 SUPPORTED_RUNTIMES = ("4.3.2", "4.5.9", "5.0.1", "5.2.6", "5.3.1")
 DEFAULT_RUNTIME = "4.3.2"
 SUPPORTED_ENGINES = ("CYCLES", "BLENDER_EEVEE_NEXT")
+MIN_WIDTH = 64
+MIN_HEIGHT = 64
 MAX_WIDTH = 3840
 MAX_HEIGHT = 2160
 MAX_SAMPLES = 4096
+MIN_FRAME = 1
 MAX_FRAMES_PER_RUN = 60
 SINGLE_PUT_MAX_BYTES = 50 * 1024 * 1024
 MULTIPART_MAX_BYTES = 5 * 1024 * 1024 * 1024
@@ -114,7 +117,7 @@ def inspect_blender_scene(mode: str) -> dict[str, Any]:
         engine = "BLENDER_EEVEE_NEXT"
         samples = int(getattr(scene.eevee, "taa_render_samples", 64))
         if raw_engine == "BLENDER_EEVEE":
-            warnings.append("Mapped legacy BLENDER_EEVEE to BLENDER_EEVEE_NEXT for cloud renderers.")
+            warnings.append("Mapped scene engine BLENDER_EEVEE to API engine ID BLENDER_EEVEE_NEXT.")
     else:
         engine = "CYCLES"
         samples = 64
@@ -126,14 +129,19 @@ def inspect_blender_scene(mode: str) -> dict[str, Any]:
             f"Local Blender {bpy.app.version_string.strip()} maps to worker runtime {runtime} ({match_kind})."
         )
 
-    if width > MAX_WIDTH or height > MAX_HEIGHT:
-        errors.append(f"Resolution {width}x{height} exceeds {MAX_WIDTH}x{MAX_HEIGHT} limit.")
+    if width < MIN_WIDTH or height < MIN_HEIGHT or width > MAX_WIDTH or height > MAX_HEIGHT:
+        errors.append(f"Resolution {width}x{height} outside supported {MIN_WIDTH}x{MIN_HEIGHT}..{MAX_WIDTH}x{MAX_HEIGHT} range.")
     if samples < 1 or samples > MAX_SAMPLES:
         errors.append(f"Samples {samples} outside supported 1..{MAX_SAMPLES} range.")
-    if frame_count < 1 or frame_count > MAX_FRAMES_PER_RUN:
+    if first_frame < MIN_FRAME or last_frame < first_frame:
+        errors.append(f"Frame range {first_frame}..{last_frame} is invalid (requires first >= {MIN_FRAME} and last >= first).")
+    elif frame_count > MAX_FRAMES_PER_RUN:
         errors.append(
             f"Frame range {first_frame}..{last_frame} ({frame_count} frames) exceeds {MAX_FRAMES_PER_RUN} frames/run; split into parallel chunks."
         )
+    frame_step = int(getattr(scene, "frame_step", 1))
+    if frame_step != 1:
+        warnings.append(f"Scene frame_step is {frame_step}; remote range rendering renders every frame (step=1).")
 
     cam_report: dict[str, Any] = {"present": False}
     cam_obj = scene.camera
@@ -166,7 +174,7 @@ def inspect_blender_scene(mode: str) -> dict[str, Any]:
 
     unpacked_images: list[str] = []
     for img in bpy.data.images:
-        if img.source == "FILE" and img.packed_file is None:
+        if img.source in ("FILE", "TILED") and img.packed_file is None:
             unpacked_images.append(img.filepath or img.name)
     if unpacked_images:
         warnings.append(
@@ -263,6 +271,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Preflight a .blend scene for BlenderAPI MCP.")
     parser.add_argument("--mode", choices=("fast", "realtime", "batch"), default="fast")
     parser.add_argument("--json", action="store_true", help="Print machine-readable JSON output.")
+    parser.add_argument("--output", type=str, default=None, help="Optional file path to write clean JSON output without Blender stdout banner.")
     parser.add_argument("--self-test", action="store_true", help="Run offline math/runtime self-test without bpy.")
     return parser.parse_args(argv)
 
@@ -282,6 +291,9 @@ def main() -> int:
             file=sys.stderr,
         )
         return 2
+
+    if args.output:
+        Path(args.output).write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 
     if args.json:
         print(json.dumps(report, indent=2))

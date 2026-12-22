@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Shell syntax checks
+        run: |
+          bash -n examples/claude-code-setup.sh
+          bash -n examples/multipart_upload.sh
+      - name: JSON, TOML, Python, and manifest checks
+        run: |
+          python3 examples/verify_camera_and_cycles.py --self-test
+          python3 - <<'PY'
+          import json, pathlib, py_compile, tomllib
+
+          for p in sorted(pathlib.Path('.').rglob('*.json')):
+              json.loads(p.read_text())
+          tomllib.loads(pathlib.Path('examples/codex-mcp.toml').read_text())
+          py_compile.compile('examples/verify_camera_and_cycles.py', doraise=True)
+
+          plugin = json.loads(pathlib.Path('plugins/blenderapi/.codex-plugin/plugin.json').read_text())
+          assert plugin['license'] == 'MIT'
+          mcp_rel = plugin['mcpServers']
+          mcp_path = pathlib.Path('plugins/blenderapi') / mcp_rel
+          assert mcp_path.is_file(), f'Missing mcpServers target: {mcp_path}'
+          mcp_cfg = json.loads(mcp_path.read_text())
+          srv = mcp_cfg['mcpServers']['blenderapi']
+          assert srv['type'] == 'http'
+          assert srv['url'] == 'https://blenderapi.com/mcp'
+          assert srv['bearer_token_env_var'] == 'BLENDERAPI_API_KEY'
+          assert pathlib.Path('plugins/blenderapi/assets/icon.svg').is_file()
+          assert pathlib.Path('SKILL.md').read_text().strip()
+          print('All blenderapi-mcp validation checks passed.')
+          PY

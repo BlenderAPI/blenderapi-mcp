@@ -58,7 +58,11 @@ fi
 
 if [ "$DRY_RUN" -eq 1 ]; then
   echo "[dry-run] Would run:"
-  echo "  claude mcp add --transport http --scope $SCOPE blenderapi $ENDPOINT --header \"Authorization: Bearer \$BLENDERAPI_API_KEY\""
+  if [ "$SCOPE" = "project" ]; then
+    echo "  claude mcp add --transport http --scope project blenderapi $ENDPOINT --header 'Authorization: Bearer \${BLENDERAPI_API_KEY}'"
+  else
+    echo "  claude mcp add --transport http --scope $SCOPE blenderapi $ENDPOINT --header 'Authorization: Bearer \${BLENDERAPI_API_KEY}'"
+  fi
   exit 0
 fi
 
@@ -67,14 +71,15 @@ if ! command -v claude >/dev/null 2>&1; then
   exit 1
 fi
 
+# Pass an unexpanded ${BLENDERAPI_API_KEY} header reference so the raw API key never appears in process args
+# and is never written in plaintext into committable project .mcp.json files.
 if [ -z "${BLENDERAPI_API_KEY:-}" ]; then
-  echo "BLENDERAPI_API_KEY is not set." >&2
-  echo "Get a scoped bapi_... key at https://blenderapi.com/mcp, export BLENDERAPI_API_KEY, and re-run." >&2
-  exit 1
+  echo "Note: BLENDERAPI_API_KEY is not currently exported in this shell." >&2
+  echo "Export BLENDERAPI_API_KEY=\"bapi_YOUR_KEY\" in your shell profile before starting Claude Code." >&2
 fi
 
 claude mcp add --transport http --scope "$SCOPE" blenderapi "$ENDPOINT" \
-  --header "Authorization: Bearer ${BLENDERAPI_API_KEY}"
+  --header 'Authorization: Bearer ${BLENDERAPI_API_KEY}'
 
-echo "Added BlenderAPI MCP server to Claude Code (scope: $SCOPE)."
-echo "Next: open Claude Code and ask it to call blenderapi_describe."
+echo "Added BlenderAPI MCP server to Claude Code (scope: $SCOPE, using \${BLENDERAPI_API_KEY})."
+echo "Next: ensure BLENDERAPI_API_KEY is exported, open Claude Code, and ask it to call blenderapi_describe."
