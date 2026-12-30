@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Register BlenderAPI Remote Streamable HTTP MCP in Claude Code and verify live connectivity.
 # Usage:
-#   export BLENDERAPI_API_KEY="bapi_YOUR_KEY"
+#   export BLENDERAPI_API_KEY="<your-blenderapi-key>"
 #   ./examples/claude-code-setup.sh [--scope user|project|local] [--dry-run] [--skip-probe]
 
 set -euo pipefail
@@ -75,7 +75,7 @@ fi
 # and is never written in plaintext into committable project .mcp.json files.
 if [ -z "${BLENDERAPI_API_KEY:-}" ]; then
   echo "Note: BLENDERAPI_API_KEY is not currently exported in this shell." >&2
-  echo "Export BLENDERAPI_API_KEY=\"bapi_YOUR_KEY\" in your shell profile before starting Claude Code." >&2
+  echo "Export BLENDERAPI_API_KEY=\"<your-blenderapi-key>\" in your shell profile before starting Claude Code." >&2
 fi
 
 claude mcp add --transport http --scope "$SCOPE" blenderapi "$ENDPOINT" \

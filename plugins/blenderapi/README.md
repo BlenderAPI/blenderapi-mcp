@@ -11,7 +11,7 @@ https://blenderapi.com/mcp
 Claude Code setup:
 
 ```bash
-export BLENDERAPI_API_KEY="bapi_YOUR_KEY"
+export BLENDERAPI_API_KEY="<your-blenderapi-key>"
 claude mcp add --transport http blenderapi https://blenderapi.com/mcp \
   --header 'Authorization: Bearer ${BLENDERAPI_API_KEY}'
 ```

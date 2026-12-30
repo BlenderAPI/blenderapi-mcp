@@ -4,13 +4,13 @@
 # enforces strict HTTP 2xx checks (no redirects), verifies every part ETag, and aborts on failure.
 #
 # Usage:
-#   export BLENDERAPI_API_KEY="bapi_YOUR_KEY"
+#   export BLENDERAPI_API_KEY="<your-blenderapi-key>"
 #   ./examples/multipart_upload.sh <project_id> <path/to/scene.blend>
 
 set -euo pipefail
 
 if [ $# -ne 2 ]; then
-  echo "Usage: BLENDERAPI_API_KEY=bapi_... $0 <project_id> <scene.blend>" >&2
+  echo "Usage: BLENDERAPI_API_KEY=<your-blenderapi-key> $0 <project_id> <scene.blend>" >&2
   exit 2
 fi
 

@@ -45,12 +45,12 @@ All five browser utilities run 100% locally in your browser with zero account re
 
 ## 2. Remote Streamable HTTP MCP Setup (Zero Local Blender Install)
 
-Connect Claude Code, Cursor, VS Code Copilot, Codex, or Antigravity directly to `https://blenderapi.com/mcp` using `Authorization: Bearer YOUR_BAPI_KEY`. No desktop Blender install, no local stdio bridge, and no Rust/Cargo build required. Get a scoped `bapi_...` API key at [blenderapi.com/mcp](https://blenderapi.com/mcp) (or via `POST https://blenderapi.com/v1/auth/register`).
+Connect Claude Code, Cursor, VS Code Copilot, Codex, or Antigravity directly to `https://blenderapi.com/mcp` using `Authorization: Bearer <your-blenderapi-key>`. No desktop Blender install, no local stdio bridge, and no Rust/Cargo build required. Get a scoped `bapi_...` API key at [blenderapi.com/mcp](https://blenderapi.com/mcp) (or via `POST https://blenderapi.com/v1/auth/register`).
 
 ### Claude Code
 
 ```bash
-export BLENDERAPI_API_KEY="bapi_YOUR_KEY"
+export BLENDERAPI_API_KEY="<your-blenderapi-key>"
 ./examples/claude-code-setup.sh
 ```
 
@@ -58,7 +58,7 @@ Or run the command directly:
 
 ```bash
 claude mcp add --transport http blenderapi https://blenderapi.com/mcp \
-  --header "Authorization: Bearer YOUR_BAPI_KEY"
+  --header "Authorization: Bearer <your-blenderapi-key>"
 ```
 
 ### Cursor (`.cursor/mcp.json`)
@@ -71,7 +71,7 @@ Copy [`examples/cursor-mcp.json`](./examples/cursor-mcp.json) to `.cursor/mcp.js
     "blenderapi": {
       "url": "https://blenderapi.com/mcp",
       "headers": {
-        "Authorization": "Bearer YOUR_BAPI_KEY"
+        "Authorization": "Bearer <your-blenderapi-key>"
       }
     }
   }
@@ -122,7 +122,7 @@ bearer_token_env_var = "BLENDERAPI_API_KEY"
     "blenderapi": {
       "serverUrl": "https://blenderapi.com/mcp",
       "headers": {
-        "Authorization": "Bearer YOUR_BAPI_KEY"
+        "Authorization": "Bearer <your-blenderapi-key>"
       }
     }
   }
@@ -146,7 +146,7 @@ python3 examples/verify_camera_and_cycles.py --self-test
 For scenes larger than `50 MiB` (up to `5 GiB`), upload in `16 MiB` chunks with private `0600` bearer-header handling and automatic abort on error:
 
 ```bash
-export BLENDERAPI_API_KEY="bapi_YOUR_KEY"
+export BLENDERAPI_API_KEY="<your-blenderapi-key>"
 ./examples/multipart_upload.sh "$PROJECT_ID" scene.blend
 ```
 

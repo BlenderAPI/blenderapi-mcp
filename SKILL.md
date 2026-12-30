@@ -1,6 +1,6 @@
 ---
 name: blenderapi-remote-mcp
-description: Render Blender .blend scenes with Cycles or EEVEE Next on remote NVIDIA GPUs through the BlenderAPI Streamable HTTP MCP server. Covers hashing, <=50 MiB signed PUT and >50 MiB multipart uploads, preflight, upfront per-frame quotes with hard spend caps, polling, and atomic SHA-256 verified downloads. Not for modeling, scene editing, or driving a local Blender session.
+description: "Render Blender .blend scenes with Cycles or EEVEE Next on remote NVIDIA GPUs through the BlenderAPI Streamable HTTP MCP server (upload, preflight, per-frame quotes, spend caps, and SHA-256 downloads)."
 ---
 
 # BlenderAPI Remote MCP Skill
